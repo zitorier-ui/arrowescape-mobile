@@ -40,10 +40,10 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px}.b
 const LEVELS=[
 {name:"起步练习",arrows:[{id:1,x:0,y:0,d:1},{id:2,x:1,y:0,d:1},{id:3,x:2,y:0,d:1},{id:4,x:0,y:2,d:0},{id:5,x:3,y:3,d:2},{id:6,x:0,y:3,d:0}]},
 {name:"四面来车",arrows:[{id:1,x:0,y:0,d:1},{id:2,x:1,y:0,d:1},{id:3,x:3,y:0,d:2},{id:4,x:3,y:1,d:2},{id:5,x:2,y:3,d:3},{id:6,x:1,y:3,d:3},{id:7,x:0,y:2,d:0},{id:8,x:0,y:1,d:0}]},
-{name:"交错路线",arrows:[{id:1,x:0,y:0,d:1},{id:2,x:2,y:0,d:1},{id:3,x:3,y:0,d:2},{id:4,x:3,y:2,d:2},{id:5,x:0,y:3,d:0},{id:6,x:0,y:1,d:0},{id:7,x:3,y:3,d:3},{id:8,x:1,y:3,d:3}]},
-{name:"层层解锁",arrows:[{id:1,x:0,y:0,d:1},{id:2,x:1,y:0,d:1},{id:3,x:3,y:0,d:2},{id:4,x:3,y:1,d:2},{id:5,x:0,y:3,d:0},{id:6,x:0,y:2,d:0},{id:7,x:3,y:3,d:3},{id:8,x:2,y:3,d:3},{id:9,x:1,y:1,d:1},{id:10,x:2,y:1,d:1}]},
-{name:"最终清障",arrows:[{id:1,x:0,y:0,d:1},{id:2,x:2,y:0,d:1},{id:3,x:3,y:0,d:2},{id:4,x:3,y:2,d:2},{id:5,x:0,y:3,d:0},{id:6,x:0,y:1,d:0},{id:7,x:3,y:3,d:3},{id:8,x:1,y:3,d:3},{id:9,x:1,y:1,d:1},{id:10,x:2,y:1,d:1},{id:11,x:2,y:2,d:3},{id:12,x:1,y:2,d:3}]}
-];
+{name:"交错路线",arrows:[{id:1,x:0,y:0,d:1},{id:2,x:2,y:0,d:1},{id:3,x:3,y:0,d:2},{id:4,x:3,y:2,d:2},{id:5,x:0,y:3,d:1},{id:6,x:2,y:3,d:1},{id:7,x:1,y:1,d:2},{id:8,x:1,y:3,d:2}]},
+{name:"层层解锁",arrows:[{id:1,x:0,y:0,d:1},{id:2,x:1,y:0,d:1},{id:3,x:3,y:0,d:2},{id:4,x:3,y:1,d:2},{id:5,x:0,y:3,d:1},{id:6,x:1,y:3,d:1},{id:7,x:2,y:2,d:0},{id:8,x:2,y:0,d:0},{id:9,x:0,y:1,d:2},{id:10,x:0,y:2,d:2}]},
+{name:"最终清障",arrows:[{id:1,x:0,y:0,d:1},{id:2,x:2,y:0,d:1},{id:3,x:3,y:0,d:2},{id:4,x:3,y:2,d:2},{id:5,x:0,y:3,d:1},{id:6,x:2,y:3,d:2},{id:7,x:1,y:1,d:2},{id:8,x:1,y:2,d:2},{id:9,x:2,y:1,d:3},{id:10,x:0,y:1,d:3},{id:11,x:3,y:3,d:3},{id:12,x:1,y:3,d:3}]}
+]
 const VECTORS=[[0,-1],[1,0],[0,1],[-1,0]],SYMBOLS=["↑","→","↓","←"];
 const $=id=>document.getElementById(id);
 const board=$("board"),levelSelect=$("levelSelect"),overlay=$("overlay");
