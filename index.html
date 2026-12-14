@@ -1,67 +1,183 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#101827"><meta name="description" content="轨道清障：轻松上手的箭头路径解谜小游戏">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<meta name="description" content="轨道清障：观察路线，按顺序清空所有箭头的路径解谜小游戏">
 <title>轨道清障｜手机体验版</title>
 <style>
 :root{color-scheme:dark;--bg:#101827;--panel:#1a273a;--cell:#202f45;--line:#30415b;--muted:#9aa8bc;--blue:#4b8df5;--green:#38b889;--red:#d56b76}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:#f5f7fb;font-family:system-ui,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;touch-action:manipulation}
-body{display:flex;justify-content:center}.app{width:min(100%,520px);min-height:100dvh;padding:calc(15px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:13px}
+body{display:flex;justify-content:center}.app{width:min(100%,520px);min-height:100dvh;padding:calc(13px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:11px}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-size:25px;font-weight:850;letter-spacing:1px}.sub{font-size:12px;color:var(--muted);margin-top:2px}.pill{white-space:nowrap;background:#1d2a3d;border:1px solid #2b3c55;padding:8px 11px;border-radius:30px;font-size:12px}
-.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.metric{background:var(--panel);border:1px solid #2b3c55;border-radius:12px;padding:9px 10px;text-align:center}.metric strong{display:block;font-size:19px;font-variant-numeric:tabular-nums}.metric span{font-size:11px;color:var(--muted)}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.metric{background:var(--panel);border:1px solid #2b3c55;border-radius:11px;padding:8px 5px;text-align:center;min-width:0}.metric strong{display:block;font-size:18px;font-variant-numeric:tabular-nums}.metric span{font-size:10px;color:var(--muted);white-space:nowrap}
 .levelrow{display:flex;align-items:center;gap:10px}.levelrow label{font-size:13px;color:var(--muted);white-space:nowrap}.levelrow select{flex:1;min-width:0;background:#1d2a3d;color:#fff;border:1px solid #354862;border-radius:10px;padding:10px;font-size:14px}
-.progress{height:5px;border-radius:10px;background:#26364c;overflow:hidden}.progress>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4b8df5,#38b889);transition:width .2s}
-.board{width:100%;aspect-ratio:1;background:#182438;border:1px solid var(--line);border-radius:17px;padding:7px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:5px;box-shadow:0 14px 35px #0004;user-select:none}
+.levelmeta{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:11px}.progress{height:5px;border-radius:10px;background:#26364c;overflow:hidden}.progress>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4b8df5,#38b889);transition:width .2s}
+.board{width:100%;aspect-ratio:1;background:#182438;border:1px solid var(--line);border-radius:17px;padding:7px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:5px;box-shadow:0 14px 35px #0004;user-select:none;overflow:hidden}
 .cell{border-radius:10px;background:var(--cell);display:grid;place-items:center;min-width:0;min-height:0;position:relative}.cell:empty:after{content:"";width:4px;height:4px;border-radius:50%;background:#31445e;opacity:.55}
-.arrow{width:82%;height:82%;display:grid;place-items:center;border:1px solid #55718f;border-radius:11px;background:linear-gradient(145deg,#3a5b7d,#2b425e);color:#fff;font-size:clamp(25px,8.4vw,41px);font-weight:750;line-height:1;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .18s,opacity .18s,background .18s,box-shadow .18s}
-.arrow:active{transform:scale(.91)}.arrow:focus-visible{outline:3px solid #9cc4ff;outline-offset:2px}.arrow.blocked{background:#75404a;border-color:#b96b76;animation:shake .24s}.arrow.gone{opacity:0;transform:scale(.35)}.arrow.exiting{transform:translate(var(--exit-x),var(--exit-y)) scale(.72);opacity:0}
-@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
-.panel{background:var(--panel);border:1px solid #2b3c55;border-radius:14px;padding:12px 13px;line-height:1.5;min-height:68px}.status{font-weight:700;font-size:14px}.hint{font-size:12px;color:#aab7c9;margin-top:3px;min-height:18px}
-.actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.btn{border:0;border-radius:11px;padding:12px 8px;background:var(--blue);color:white;font-size:14px;font-weight:700;min-height:44px;cursor:pointer}.btn.secondary{background:#2b3b53}.btn.ghost{background:#21334a;border:1px solid #3a526f}.btn:active{filter:brightness(1.13);transform:translateY(1px)}
-.footer{text-align:center;color:#8493a8;font-size:11px;margin-top:auto}.overlay{position:fixed;inset:0;background:#07101ddd;display:none;place-items:center;padding:22px;z-index:5}.overlay.show{display:grid}.dialog{width:min(100%,360px);background:#1b2a40;border:1px solid #47617f;border-radius:20px;padding:24px;text-align:center;box-shadow:0 20px 70px #0009}.dialog h2{margin:0 0 8px;font-size:24px}.dialog p{color:#b5c2d3;font-size:14px;line-height:1.6}.dialog .btn{width:100%;margin-top:8px}
-@media(max-height:720px){.app{gap:9px;padding-top:calc(10px + env(safe-area-inset-top))}.brand{font-size:22px}.board{max-width:min(100%,calc(100dvh - 330px));align-self:center}}
+.arrow{width:82%;height:82%;display:grid;place-items:center;border:1px solid #55718f;border-radius:11px;background:linear-gradient(145deg,#3a5b7d,#2b425e);color:#fff;font-size:clamp(25px,8.4vw,41px);font-weight:750;line-height:1;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .28s cubic-bezier(.2,.75,.25,1),opacity .28s ease,background .15s,box-shadow .15s;will-change:transform,opacity}
+.arrow:active{transform:scale(.93)}.arrow:focus-visible{outline:3px solid #9cc4ff;outline-offset:2px}.arrow.blocked{background:#8b3f4c;border-color:#ef8a94;box-shadow:0 0 0 3px #e36a7730;animation:shake .28s}.arrow.exiting{transform:translate(var(--exit-x),var(--exit-y)) rotate(var(--exit-rotate)) scale(.72);opacity:0;pointer-events:none}
+@keyframes shake{15%,55%{transform:translateX(-5px)}35%,75%{transform:translateX(5px)}}
+.panel{background:var(--panel);border:1px solid #2b3c55;border-radius:14px;padding:11px 13px;line-height:1.5;min-height:67px}.status{font-weight:700;font-size:14px}.hint{font-size:12px;color:#aab7c9;margin-top:3px;min-height:18px}
+.actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.btn{border:0;border-radius:11px;padding:12px 8px;background:var(--blue);color:white;font-size:14px;font-weight:700;min-height:44px;cursor:pointer}.btn.secondary{background:#2b3b53}.btn.ghost{background:#21334a;border:1px solid #3a526f}.btn:disabled{opacity:.42;cursor:not-allowed}.btn:active:not(:disabled){filter:brightness(1.13);transform:translateY(1px)}
+.footer{text-align:center;color:#8493a8;font-size:11px;margin-top:auto}.overlay{position:fixed;inset:0;background:#07101ddd;display:none;place-items:center;padding:22px;z-index:5}.overlay.show{display:grid}.dialog{width:min(100%,360px);background:#1b2a40;border:1px solid #47617f;border-radius:20px;padding:24px;text-align:center;box-shadow:0 20px 70px #0009}.dialog h2{margin:0 0 8px;font-size:24px}.dialog p{color:#b5c2d3;font-size:14px;line-height:1.65}.stars{font-size:27px;letter-spacing:4px;color:#ffd36b;margin:5px 0}.dialog .btn{width:100%;margin-top:8px}
+@media(max-height:720px){.app{gap:8px;padding-top:calc(9px + env(safe-area-inset-top))}.brand{font-size:22px}.board{max-width:min(100%,calc(100dvh - 355px));align-self:center}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
 <main class="app">
 <header><div><div class="brand">轨道清障</div><div class="sub">观察路线，按顺序清空所有箭头</div></div><div class="pill">第 <b id="levelNum">1</b> / <b id="levelTotal">5</b> 关</div></header>
-<div class="metrics"><div class="metric"><strong id="remaining">6</strong><span>剩余箭头</span></div><div class="metric"><strong id="moves">0</strong><span>尝试步数</span></div><div class="metric"><strong id="best">—</strong><span>最佳步数</span></div></div>
-<div class="levelrow"><label for="levelSelect">选择关卡</label><select id="levelSelect" aria-label="选择关卡"></select></div><div class="progress"><i id="progress"></i></div>
+<div class="metrics">
+<div class="metric"><strong id="remaining">6</strong><span>剩余箭头</span></div>
+<div class="metric"><strong id="moves">0</strong><span>尝试步数</span></div>
+<div class="metric"><strong id="failed">0</strong><span>失败点击</span></div>
+<div class="metric"><strong id="best">—</strong><span>最佳步数</span></div>
+</div>
+<div class="levelrow"><label for="levelSelect">选择关卡</label><select id="levelSelect" aria-label="选择关卡"></select></div>
+<div class="levelmeta"><span id="difficulty">难度：入门</span><span id="runInfo">本局 00:00 · 已通关 0/5</span></div>
+<div class="progress"><i id="progress"></i></div>
 <section class="board" id="board" aria-label="4乘4游戏棋盘"></section>
 <section class="panel" aria-live="polite"><div class="status" id="status">先找出可以直接驶出棋盘的箭头</div><div class="hint" id="hint">前方直到棋盘边缘不能有其他未清除箭头。</div></section>
-<div class="actions"><button class="btn secondary" id="reset">重开本关</button><button class="btn ghost" id="hintBtn">提示可走</button><button class="btn" id="nextBtn">下一关</button></div>
-<div class="footer">手机体验版 v0.2 · 自动保存进度 · iPhone / Android 浏览器</div>
+<div class="actions"><button class="btn secondary" id="reset">重开本关</button><button class="btn ghost" id="hintBtn">提示可走</button><button class="btn" id="nextBtn" disabled>下一关</button></div>
+<div class="footer">手机体验版 M2.1 · 自动保存进度 · iPhone / Android 浏览器</div>
 </main>
-<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="winTitle"><div class="dialog"><div style="font-size:38px">🎉</div><h2 id="winTitle">本关清障成功！</h2><p id="winText">所有箭头都已顺利驶出。</p><button class="btn" id="continueBtn">继续下一关</button><button class="btn secondary" id="replayBtn">再玩一次</button></div></div>
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="winTitle"><div class="dialog"><div style="font-size:38px">🎉</div><h2 id="winTitle">本关清障成功！</h2><div class="stars" id="stars">★★★</div><p id="winText">所有箭头都已顺利驶出。</p><button class="btn" id="continueBtn">继续下一关</button><button class="btn secondary" id="replayBtn">重新挑战本关</button></div></div>
 <script>
 "use strict";
 const LEVELS=[
-{name:"起步练习",arrows:[{id:1,x:0,y:0,d:1},{id:2,x:1,y:0,d:1},{id:3,x:2,y:0,d:1},{id:4,x:0,y:2,d:0},{id:5,x:3,y:3,d:2},{id:6,x:0,y:3,d:0}]},
-{name:"四面来车",arrows:[{id:1,x:0,y:0,d:1},{id:2,x:1,y:0,d:1},{id:3,x:3,y:0,d:2},{id:4,x:3,y:1,d:2},{id:5,x:2,y:3,d:3},{id:6,x:1,y:3,d:3},{id:7,x:0,y:2,d:0},{id:8,x:0,y:1,d:0}]},
-{name:"交错路线",arrows:[{id:1,x:0,y:0,d:1},{id:2,x:2,y:0,d:1},{id:3,x:3,y:0,d:2},{id:4,x:3,y:2,d:2},{id:5,x:0,y:3,d:1},{id:6,x:2,y:3,d:1},{id:7,x:1,y:1,d:2},{id:8,x:1,y:3,d:2}]},
-{name:"层层解锁",arrows:[{id:1,x:0,y:0,d:1},{id:2,x:1,y:0,d:1},{id:3,x:3,y:0,d:2},{id:4,x:3,y:1,d:2},{id:5,x:0,y:3,d:1},{id:6,x:1,y:3,d:1},{id:7,x:2,y:2,d:0},{id:8,x:2,y:0,d:0},{id:9,x:0,y:1,d:2},{id:10,x:0,y:2,d:2}]},
-{name:"最终清障",arrows:[{id:1,x:0,y:0,d:1},{id:2,x:2,y:0,d:1},{id:3,x:3,y:0,d:2},{id:4,x:3,y:2,d:2},{id:5,x:0,y:3,d:1},{id:6,x:2,y:3,d:2},{id:7,x:1,y:1,d:2},{id:8,x:1,y:2,d:2},{id:9,x:2,y:1,d:3},{id:10,x:0,y:1,d:3},{id:11,x:3,y:3,d:2},{id:12,x:1,y:3,d:1}]}
-]
+{name:"起步练习",difficulty:"入门",arrows:[{id:1,x:0,y:0,d:1},{id:2,x:1,y:0,d:1},{id:3,x:2,y:0,d:1},{id:4,x:0,y:2,d:0},{id:5,x:3,y:3,d:2},{id:6,x:0,y:3,d:0}]},
+{name:"四面来车",difficulty:"简单",arrows:[{id:1,x:0,y:0,d:1},{id:2,x:1,y:0,d:1},{id:3,x:3,y:0,d:2},{id:4,x:3,y:1,d:2},{id:5,x:2,y:3,d:3},{id:6,x:1,y:3,d:3},{id:7,x:0,y:2,d:0},{id:8,x:0,y:1,d:0}]},
+{name:"交错路线",difficulty:"进阶",arrows:[{id:1,x:0,y:0,d:1},{id:2,x:2,y:0,d:1},{id:3,x:3,y:0,d:2},{id:4,x:3,y:2,d:2},{id:5,x:0,y:3,d:1},{id:6,x:2,y:3,d:1},{id:7,x:1,y:1,d:2},{id:8,x:1,y:3,d:2}]},
+{name:"层层解锁",difficulty:"困难",arrows:[{id:1,x:0,y:0,d:1},{id:2,x:1,y:0,d:1},{id:3,x:3,y:0,d:2},{id:4,x:3,y:1,d:2},{id:5,x:0,y:3,d:1},{id:6,x:1,y:3,d:1},{id:7,x:2,y:2,d:0},{id:8,x:2,y:0,d:0},{id:9,x:0,y:1,d:2},{id:10,x:0,y:2,d:2}]},
+{name:"最终清障",difficulty:"挑战",arrows:[{id:1,x:0,y:0,d:1},{id:2,x:2,y:0,d:1},{id:3,x:3,y:0,d:2},{id:4,x:3,y:2,d:2},{id:5,x:0,y:3,d:1},{id:6,x:2,y:3,d:2},{id:7,x:1,y:1,d:2},{id:8,x:1,y:2,d:2},{id:9,x:2,y:1,d:3},{id:10,x:0,y:1,d:3},{id:11,x:3,y:3,d:2},{id:12,x:1,y:3,d:1}]}
+];
 const VECTORS=[[0,-1],[1,0],[0,1],[-1,0]],SYMBOLS=["↑","→","↓","←"];
-const $=id=>document.getElementById(id);
-const board=$("board"),levelSelect=$("levelSelect"),overlay=$("overlay");
-let levelIndex=0,arrows=[],moves=0,locked=false;
-let progress={unlocked:1,best:{}};
-try{const saved=JSON.parse(localStorage.getItem("arrowescape-progress-v2")||"null");if(saved&&typeof saved==="object")progress={unlocked:Math.max(1,Math.min(LEVELS.length,Number(saved.unlocked)||1)),best:saved.best||{}}}catch(e){}
-function save(){try{localStorage.setItem("arrowescape-progress-v2",JSON.stringify(progress))}catch(e){}}
-function buildLevelOptions(){levelSelect.innerHTML="";LEVELS.forEach((l,i)=>{const o=document.createElement("option");o.value=i;o.textContent="第"+(i+1)+"关 · "+l.name+(i<progress.unlocked?"":" 🔒");o.disabled=i>=progress.unlocked;levelSelect.append(o)})}
-function loadLevel(index){levelIndex=Math.max(0,Math.min(LEVELS.length-1,index));arrows=LEVELS[levelIndex].arrows.map(a=>({...a,alive:true}));moves=0;locked=false;overlay.classList.remove("show");buildLevelOptions();levelSelect.value=String(levelIndex);$("levelNum").textContent=levelIndex+1;$("levelTotal").textContent=LEVELS.length;$("status").textContent="先找出可以直接驶出棋盘的箭头";$("hint").textContent="前方直到棋盘边缘不能有其他未清除箭头。";$("nextBtn").disabled=levelIndex>=progress.unlocked-1&&levelIndex<LEVELS.length-1;$("nextBtn").style.opacity=$("nextBtn").disabled?".5":"1";render()}
-function canExit(a){const [dx,dy]=VECTORS[a.d];let x=a.x+dx,y=a.y+dy;while(x>=0&&x<4&&y>=0&&y<4){if(arrows.some(b=>b.alive&&b.id!==a.id&&b.x===x&&b.y===y))return false;x+=dx;y+=dy}return true}
+const $=id=>document.getElementById(id),board=$("board"),levelSelect=$("levelSelect"),overlay=$("overlay");
+let levelIndex=0,arrows=[],moves=0,failed=0,cleared=0,locked=false,startedAt=Date.now(),clockHandle=null;
+let progress={unlocked:1,records:{}};
+function loadProgress(){
+ try{
+  const current=JSON.parse(localStorage.getItem("arrowescape-progress-v3")||"null");
+  if(current&&typeof current==="object")progress={unlocked:Math.max(1,Math.min(LEVELS.length,Number(current.unlocked)||1)),records:current.records||{}};
+  else{
+   const old=JSON.parse(localStorage.getItem("arrowescape-progress-v2")||"null");
+   if(old&&typeof old==="object"){progress.unlocked=Math.max(1,Math.min(LEVELS.length,Number(old.unlocked)||1));Object.keys(old.best||{}).forEach(k=>{progress.records[k]={bestMoves:Number(old.best[k])||null,bestTime:null,completed:true}});saveProgress();}
+  }
+ }catch(e){}
+}
+function saveProgress(){try{localStorage.setItem("arrowescape-progress-v3",JSON.stringify(progress))}catch(e){}}
+function recordFor(i){return progress.records[String(i)]||{}}
+function completedCount(){return Object.keys(progress.records).filter(k=>progress.records[k]&&progress.records[k].completed).length}
+function fmtTime(ms){const s=Math.max(0,Math.floor(ms/1000));return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
+function elapsed(){return Date.now()-startedAt}
+function updateRunInfo(){$("runInfo").textContent="本局 "+fmtTime(elapsed())+" · 已通关 "+completedCount()+"/"+LEVELS.length}
+function startClock(){if(clockHandle)clearInterval(clockHandle);clockHandle=setInterval(updateRunInfo,1000)}
+function blockerFor(a){
+ const v=VECTORS[a.d];let x=a.x+v[0],y=a.y+v[1];
+ while(x>=0&&x<4&&y>=0&&y<4){const b=arrows.find(o=>o.alive&&o.id!==a.id&&o.x===x&&o.y===y);if(b)return b;x+=v[0];y+=v[1]}
+ return null;
+}
+function canExit(a){return !blockerFor(a)}
 function freeArrows(){return arrows.filter(a=>a.alive&&canExit(a))}
-function render(){board.innerHTML="";for(let y=0;y<4;y++)for(let x=0;x<4;x++){const cell=document.createElement("div");cell.className="cell";const a=arrows.find(v=>v.alive&&v.x===x&&v.y===y);if(a){const b=document.createElement("button");b.className="arrow";b.type="button";b.textContent=SYMBOLS[a.d];b.setAttribute("aria-label","箭头"+a.id+"，方向"+SYMBOLS[a.d]);b.onclick=()=>move(a.id,b);cell.append(b)}board.append(cell)}
-const left=arrows.filter(a=>a.alive).length;$("remaining").textContent=left;$("moves").textContent=moves;$("progress").style.width=((arrows.length-left)/arrows.length*100)+"%";const best=progress.best[levelIndex];$("best").textContent=best?best:"—"}
-function move(id,el){if(locked)return;const a=arrows.find(v=>v.id===id&&v.alive);if(!a)return;moves++;$("moves").textContent=moves;if(!canExit(a)){el.classList.remove("blocked");void el.offsetWidth;el.classList.add("blocked");$("status").textContent="这条路线被挡住了";$("hint").textContent="试试先清除挡在它前面的箭头。";return}
-locked=true;const [dx,dy]=VECTORS[a.d];el.style.setProperty("--exit-x",(dx*70)+"px");el.style.setProperty("--exit-y",(dy*70)+"px");el.classList.add("exiting");a.alive=false;setTimeout(()=>{locked=false;render();const left=arrows.filter(v=>v.alive).length;if(!left)win();else{$("status").textContent="清除成功！";$("hint").textContent="很好，继续寻找下一支可以驶出的箭头。"}},190)}
-function win(){locked=true;progress.unlocked=Math.max(progress.unlocked,Math.min(LEVELS.length,levelIndex+2));const old=progress.best[levelIndex];if(!old||moves<old)progress.best[levelIndex]=moves;save();buildLevelOptions();render();$("status").textContent="本关全部清除！";$("hint").textContent="挑战成功，继续下一关吧。";$("winText").textContent="第"+(levelIndex+1)+"关「"+LEVELS[levelIndex].name+"」完成，用了 "+moves+" 步。"+(progress.best[levelIndex]===moves?" 刷新了最佳纪录！":"");$("continueBtn").textContent=levelIndex===LEVELS.length-1?"回到第一关":"继续下一关";overlay.classList.add("show")}
-function showHint(){if(locked)return;const free=freeArrows();if(!free.length){$("hint").textContent="暂时没有可驶出的箭头，检查是否点错方向。";return}$("hint").textContent="当前可清除："+free.map(a=>"#"+a.id).join("、")+"。";$("status").textContent="提示：先从这些箭头开始"}
-$("reset").onclick=()=>loadLevel(levelIndex);$("hintBtn").onclick=showHint;$("nextBtn").onclick=()=>{if(levelIndex+1<progress.unlocked&&levelIndex+1<LEVELS.length)loadLevel(levelIndex+1);else{$("status").textContent="先完成当前关卡，解锁下一关";$("hint").textContent="每完成一关，就会自动解锁下一关。"}};levelSelect.onchange=()=>loadLevel(Number(levelSelect.value));$("continueBtn").onclick=()=>loadLevel(levelIndex===LEVELS.length-1?0:levelIndex+1);$("replayBtn").onclick=()=>loadLevel(levelIndex);
-loadLevel(0);
+function analyzeLevel(level){
+ const list=level.arrows,n=list.length,full=(1<<n)-1,coords=new Set();
+ for(const a of list){const key=a.x+","+a.y;if(coords.has(key))throw Error("关卡坐标重叠："+level.name);coords.add(key)}
+ function can(mask,i){
+  const a=list[i],v=VECTORS[a.d];let x=a.x+v[0],y=a.y+v[1];
+  while(x>=0&&x<4&&y>=0&&y<4){for(let j=0;j<n;j++)if((mask&(1<<j))&&list[j].x===x&&list[j].y===y)return false;x+=v[0];y+=v[1]}
+  return true;
+ }
+ const queue=[{mask:full,path:[]}],seen=new Set([full]);let head=0,solution=null,maxChoices=0;
+ while(head<queue.length){const cur=queue[head++];if(cur.mask===0){solution=cur.path;break}
+  const opts=[];for(let i=0;i<n;i++)if((cur.mask&(1<<i))&&can(cur.mask,i))opts.push(i);
+  maxChoices=Math.max(maxChoices,opts.length);
+  for(const i of opts){const mask=cur.mask^(1<<i);if(!seen.has(mask)){seen.add(mask);queue.push({mask,path:cur.path.concat(list[i].id)})}}
+ }
+ if(!solution)throw Error("关卡无解："+level.name);
+ return {shortest:solution.length,solution:solution,initialChoices:list.filter((a,i)=>can(full,i)).length,states:seen.size,maxChoices:maxChoices};
+}
+const ANALYSIS=LEVELS.map(analyzeLevel);
+function buildLevelOptions(){levelSelect.innerHTML="";LEVELS.forEach((l,i)=>{const o=document.createElement("option");o.value=i;o.textContent="第"+(i+1)+"关 · "+l.name+(i<progress.unlocked?"":" 🔒");o.disabled=i>=progress.unlocked;levelSelect.append(o)})}
+function updateMetrics(){
+ const left=arrows.filter(a=>a.alive).length,rec=recordFor(levelIndex);
+ $("remaining").textContent=left;$("moves").textContent=moves;$("failed").textContent=failed;
+ $("best").textContent=rec.bestMoves||"—";
+ $("progress").style.width=((arrows.length-left)/arrows.length*100)+"%";
+ updateRunInfo();
+}
+function render(){
+ board.innerHTML="";
+ for(let y=0;y<4;y++)for(let x=0;x<4;x++){
+  const cell=document.createElement("div");cell.className="cell";
+  const a=arrows.find(v=>v.alive&&v.x===x&&v.y===y);
+  if(a){const b=document.createElement("button");b.className="arrow";b.type="button";b.textContent=SYMBOLS[a.d];b.setAttribute("aria-label","箭头"+a.id+"，方向"+SYMBOLS[a.d]);b.onclick=()=>move(a.id,b);cell.append(b)}
+  board.append(cell);
+ }
+ updateMetrics();
+}
+function loadLevel(index){
+ levelIndex=Math.max(0,Math.min(LEVELS.length-1,index));arrows=LEVELS[levelIndex].arrows.map(a=>({...a,alive:true}));
+ moves=0;failed=0;cleared=0;locked=false;startedAt=Date.now();overlay.classList.remove("show");
+ buildLevelOptions();levelSelect.value=String(levelIndex);
+ $("levelNum").textContent=levelIndex+1;$("levelTotal").textContent=LEVELS.length;
+ $("difficulty").textContent="难度："+LEVELS[levelIndex].difficulty+" · 初始可走 "+ANALYSIS[levelIndex].initialChoices+" 支";
+ $("status").textContent="先找出可以直接驶出棋盘的箭头";
+ $("hint").textContent="前方直到棋盘边缘不能有其他未清除箭头。";
+ $("nextBtn").disabled=levelIndex+1>=progress.unlocked||levelIndex+1>=LEVELS.length;
+ render();startClock();
+}
+function move(id,el){
+ if(locked)return;const a=arrows.find(v=>v.id===id&&v.alive);if(!a)return;
+ moves++;
+ const blocker=blockerFor(a);
+ if(blocker){
+  failed++;updateMetrics();el.classList.remove("blocked");void el.offsetWidth;el.classList.add("blocked");
+  $("status").textContent="路线被箭头 #"+blocker.id+" 挡住了";
+  $("hint").textContent="先尝试清除挡路的 #"+blocker.id+"，再回来处理这支箭头。";
+  return;
+ }
+ locked=true;cleared++;
+ const v=VECTORS[a.d],boardRect=board.getBoundingClientRect(),rect=el.getBoundingClientRect();
+ let tx=0,ty=0;
+ if(a.d===0)ty=-(rect.bottom-boardRect.top+rect.height);
+ if(a.d===1)tx=boardRect.right-rect.left+rect.width;
+ if(a.d===2)ty=boardRect.bottom-rect.top+rect.height;
+ if(a.d===3)tx=-(rect.right-boardRect.left+rect.width);
+ el.style.setProperty("--exit-x",tx+"px");el.style.setProperty("--exit-y",ty+"px");el.style.setProperty("--exit-rotate",((a.d===1||a.d===3)?(a.d===1?12:-12):0)+"deg");
+ a.alive=false;requestAnimationFrame(()=>el.classList.add("exiting"));
+ const duration=window.matchMedia("(prefers-reduced-motion: reduce)").matches?30:310;
+ setTimeout(()=>{
+  locked=false;render();const left=arrows.filter(o=>o.alive).length;
+  if(!left)win();else{$("status").textContent="清除成功！";$("hint").textContent="箭头已驶出棋盘。继续寻找下一条畅通路线。"}
+ },duration);
+}
+function showHint(){
+ if(locked)return;const free=freeArrows();
+ if(!free.length){$("hint").textContent="当前没有可直接驶出的箭头，检查路线依赖。";return}
+ $("hint").textContent="当前可清除："+free.map(a=>"#"+a.id).join("、")+"。";
+ $("status").textContent="提示：先从这些箭头开始";
+}
+function win(){
+ locked=true;if(clockHandle)clearInterval(clockHandle);
+ const duration=elapsed(),rec=recordFor(levelIndex),oldMoves=Number(rec.bestMoves)||Infinity,oldTime=Number(rec.bestTime)||Infinity;
+ const bestMoves=Math.min(oldMoves,moves),bestTime=Math.min(oldTime,duration);
+ progress.records[String(levelIndex)]={completed:true,bestMoves:bestMoves,bestTime:bestTime,lastMoves:moves,lastTime:duration,failed:failed};
+ progress.unlocked=Math.max(progress.unlocked,Math.min(LEVELS.length,levelIndex+2));saveProgress();buildLevelOptions();updateMetrics();
+ $("status").textContent="本关全部清除！";$("hint").textContent="挑战成功，可以继续下一关或重新挑战。";
+ const optimal=ANALYSIS[levelIndex].shortest,stars=moves<=optimal?3:(moves<=optimal+2?2:1);
+ $("stars").textContent="★".repeat(stars)+"☆".repeat(3-stars);
+ $("winText").textContent="第"+(levelIndex+1)+"关「"+LEVELS[levelIndex].name+"」完成。共尝试 "+moves+" 步，失败点击 "+failed+" 次，用时 "+fmtTime(duration)+"。最少需要 "+optimal+" 步。"+(moves<oldMoves?" 刷新最佳步数！":"");
+ $("continueBtn").textContent=levelIndex===LEVELS.length-1?"回到第一关":"继续下一关";
+ overlay.classList.add("show");
+}
+$("reset").onclick=()=>loadLevel(levelIndex);
+$("hintBtn").onclick=showHint;
+$("nextBtn").onclick=()=>{if(levelIndex+1<progress.unlocked&&levelIndex+1<LEVELS.length)loadLevel(levelIndex+1)};
+levelSelect.onchange=()=>loadLevel(Number(levelSelect.value));
+$("continueBtn").onclick=()=>loadLevel(levelIndex===LEVELS.length-1?0:levelIndex+1);
+$("replayBtn").onclick=()=>loadLevel(levelIndex);
+loadProgress();loadLevel(0);
 </script>
 </body></html>
